@@ -25,6 +25,7 @@ export const contentConfig: Record<ContentKind, { title: string; itemLabel: stri
       { name: "blockCode", label: "Group code" },
       { name: "bookBy", label: "Book by (e.g. April 1)" },
       { name: "notes", label: "Notes", long: true },
+      { name: "photoId", label: "Photo", type: "photo" },
     ],
   },
   registry: {

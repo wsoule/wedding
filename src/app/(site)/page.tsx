@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { FrameArt, Spray } from "@/components/botanicals";
 import { Countdown } from "@/components/countdown";
+import { CalendarIcon, ChevronIcon, HangerIcon, PinIcon } from "@/components/icons";
 import { PhotoStrip } from "@/components/photo-strip";
 import { Reveal } from "@/components/reveal";
-import { site } from "@/content/site";
+import { calendarUrl, mapsUrl, site } from "@/content/site";
 import { getSettings, isDayOf } from "@/lib/data";
 import { getPhotosById, photoUrl } from "@/lib/photos";
 
@@ -17,6 +18,26 @@ const tiles = [
   { href: "/registry", title: "Registry" },
   { href: "/photos", title: "Photos" },
 ];
+
+const ceremonyTime = new Date(site.ceremonyStart).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Detroit" });
+
+// The essentials at a glance, each one a tap away from doing something with it.
+const facts = [
+  { Icon: CalendarIcon, title: site.dateLabel.replace(", 2027", ""), sub: `${ceremonyTime} ceremony · Add to calendar`, href: calendarUrl },
+  { Icon: PinIcon, title: site.venue.name, sub: "Lake Isabella, Michigan · Directions", href: mapsUrl() },
+  { Icon: HangerIcon, title: site.dressCode.name, sub: "What to wear", href: "/details#wear" },
+];
+
+// Internal pages use the router; the calendar file and maps are plain links.
+function FactLink({ href, className, children }: { href: string; className: string; children: ReactNode }) {
+  if (href.startsWith("/") && !href.endsWith(".ics")) return <Link href={href} className={className}>{children}</Link>;
+  const external = href.startsWith("http");
+  return (
+    <a href={href} className={className} {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>
+      {children}
+    </a>
+  );
+}
 
 const at = (s: number) => ({ "--at": `${s}s` }) as CSSProperties;
 
@@ -56,16 +77,26 @@ export default async function Home() {
       </section>
 
       <section className="mt-9 text-center">
-        <p className="rise font-serif text-[2rem] leading-tight" style={at(3.4)}>
-          {site.dateLabel.replace(", 2027", "")}
-        </p>
-        <p className="rise text-moss-soft" style={at(3.55)}>
-          {site.venue.name}, Lake Isabella, Michigan
-        </p>
-        <div className="rise mt-3" style={at(3.7)}>
+        <div className="rise" style={at(3.4)}>
           <Countdown to={site.ceremonyStart} />
         </div>
-        <div className="rise" style={at(3.85)}>
+        <ul className="rise mt-5 overflow-hidden rounded-2xl bg-card text-left shadow-[inset_0_0_0_1px_var(--color-lichen)]" style={at(3.55)}>
+          {facts.map((f) => (
+            <li key={f.title} className="border-b border-lichen last:border-b-0">
+              <FactLink href={f.href} className="flex min-h-[4.25rem] items-center gap-3.5 px-4 py-3 transition-colors active:bg-paper-deep">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-paper-deep text-fern-dark">
+                  <f.Icon />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-serif text-[1.3rem] leading-tight">{f.title}</span>
+                  <span className="block text-sm text-moss-soft">{f.sub}</span>
+                </span>
+                <ChevronIcon className="h-4 w-4 shrink-0 text-sage" />
+              </FactLink>
+            </li>
+          ))}
+        </ul>
+        <div className="rise" style={at(3.7)}>
           <Link href="/rsvp" className="btn btn-primary mt-7 w-full max-w-xs">
             RSVP
           </Link>

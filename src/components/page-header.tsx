@@ -19,6 +19,10 @@ export function PageHeader({ title, intro }: { title: string; intro?: string }) 
   );
 }
 
-export function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h2 className="mt-14 mb-5 text-center text-[2rem] text-fern-dark">{children}</h2>;
+export function SectionTitle({ children, id }: { children: React.ReactNode; id?: string }) {
+  return (
+    <h2 id={id} className="mt-14 mb-5 scroll-mt-24 text-center text-[2rem] text-fern-dark">
+      {children}
+    </h2>
+  );
 }

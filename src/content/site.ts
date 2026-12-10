@@ -12,6 +12,9 @@ export const site = {
     street: "565 N. Coldwater Road",
     city: "Lake Isabella, MI 48893",
     mapsQuery: "Little Flower Barn, 565 N. Coldwater Road, Lake Isabella, MI 48893",
+    // Roughly the barn, for the weather forecast.
+    lat: 43.65,
+    lon: -84.99,
     parking:
       "Free parking on site in the gravel lot past the barn, with overflow on the back field.",
   },

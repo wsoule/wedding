@@ -22,3 +22,26 @@ export function nowAndNext<T extends { time: string }>(items: T[], minutes: numb
   }
   return { now, next };
 }
+
+export type MomentState = "past" | "now" | "later";
+
+// Where each item stands at the given minute: done, happening, or still to come.
+// Items whose time can't be read stay "later".
+export function momentStates<T extends { id: string; time: string }>(items: T[], minutes: number) {
+  const { now } = nowAndNext(items, minutes);
+  const states = new Map<string, MomentState>();
+  for (const item of items) {
+    const at = parseTime(item.time);
+    states.set(item.id, item === now ? "now" : at !== null && at <= minutes ? "past" : "later");
+  }
+  return states;
+}
+
+// Minutes after midnight at the barn, whatever time zone the phone is in.
+export function detroitMinutes(date = new Date()) {
+  const [h, m] = new Intl.DateTimeFormat("en-US", { timeZone: "America/Detroit", hour: "numeric", minute: "numeric", hourCycle: "h23" })
+    .format(date)
+    .split(":")
+    .map(Number);
+  return h * 60 + m;
+}

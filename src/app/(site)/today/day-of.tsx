@@ -1,18 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { nowAndNext } from "@/lib/schedule";
+import { detroitMinutes, nowAndNext } from "@/lib/schedule";
 import { findTable } from "./actions";
 
 type Item = { id: string; time: string; title: string; details: string | null };
-
-const detroitMinutes = () => {
-  const [h, m] = new Intl.DateTimeFormat("en-US", { timeZone: "America/Detroit", hour: "numeric", minute: "numeric", hourCycle: "h23" })
-    .format(new Date())
-    .split(":")
-    .map(Number);
-  return h * 60 + m;
-};
 
 export function NowNext({ items }: { items: Item[] }) {
   const [minutes, setMinutes] = useState<number | null>(null);

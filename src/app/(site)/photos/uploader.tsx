@@ -1,29 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CameraIcon } from "@/components/icons";
 import { uploadGuestPhoto } from "./actions";
-
-// Photo prompts: a little scavenger hunt for the day. Tapping one opens the
-// phone's photo picker (which also offers the camera), and the photo is saved
-// with the prompt as its caption.
-export const PROMPTS = [
-  "The first kiss as newlyweds",
-  "Your whole table, squeezed into one shot",
-  "The best shoes on the dance floor",
-  "Someone dancing like nobody's watching",
-  "A selfie with someone you just met",
-  "The couple when they don't know you're looking",
-  "Golden hour over the lawn",
-  "The cake, before anyone cuts it",
-  "The oldest and youngest guests together",
-  "A detail you think nobody else noticed",
-  "The happiest crier",
-  "Your view from the dance floor",
-];
+import { PROMPTS } from "./prompts";
 
 const NAME_KEY = "wedding-photo-name";
 
-export function Uploader() {
+type Stats = { photos: number; people: number; found: string[]; cover: string | null };
+
+// The album's front cover (counts, your name, one big camera button), then
+// the photo hunt. Tapping a prompt opens the phone's photo picker (which also
+// offers the camera), and the photo is saved with the prompt as its caption.
+export function Uploader({ photos, people, found, cover }: Stats) {
   const nameInput = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<{ key: string; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -79,16 +68,42 @@ export function Uploader() {
 
   return (
     <div>
-      <input ref={nameInput} className="field" placeholder="Your name (optional)" aria-label="Your name" autoComplete="name" />
-      <label className={`btn btn-primary mt-2 w-full cursor-pointer ${busy ? "pointer-events-none opacity-50" : ""}`}>
-        Upload photos
-        {picker("", "any")}
-      </label>
-      {status?.key === "any" && (
-        <p className="mt-2 text-center text-sm text-moss-soft" aria-live="polite">
-          {status.text}
-        </p>
-      )}
+      <section className="relative overflow-hidden rounded-[1.25rem] bg-moss text-print shadow-[0_18px_40px_-20px_rgb(33_53_40/0.6)]">
+        {cover && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover opacity-60" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-b from-moss/10 via-moss/55 to-moss" aria-hidden="true" />
+        <div className={`relative px-5 pb-5 ${cover ? "pt-28" : "pt-7"}`}>
+          <dl className="grid grid-cols-3 text-center">
+            {[
+              [photos, photos === 1 ? "photo" : "photos"],
+              [people, people === 1 ? "guest sharing" : "guests sharing"],
+              [`${found.length}/${PROMPTS.length}`, "hunt found"],
+            ].map(([n, label]) => (
+              <div key={label} className="flex flex-col-reverse">
+                <dt className="text-xs tracking-wide text-print/75">{label}</dt>
+                <dd className="font-serif text-[2rem] italic leading-none">{n}</dd>
+              </div>
+            ))}
+          </dl>
+          <input
+            ref={nameInput}
+            className="field mt-6 border-print/25 bg-print/10 text-print placeholder:text-print/60 focus:border-print/70"
+            placeholder="Your name (optional)"
+            aria-label="Your name"
+            autoComplete="name"
+          />
+          <label className={`btn mt-2 w-full cursor-pointer bg-print text-moss hover:bg-paper ${busy ? "pointer-events-none opacity-50" : ""}`}>
+            <CameraIcon />
+            Add photos
+            {picker("", "any")}
+          </label>
+          <p className="mt-2 min-h-5 text-center text-sm text-print/80" aria-live="polite">
+            {status?.key === "any" ? status.text : ""}
+          </p>
+        </div>
+      </section>
 
       <h2 className="mt-14 text-center text-[2rem] text-fern-dark">Photo hunt</h2>
       <p className="mx-auto mt-1 max-w-[30ch] text-center text-moss-soft">Need ideas? Tap one, snap it, and it lands in the album.</p>
@@ -100,7 +115,9 @@ export function Uploader() {
               style={{ rotate: `${[-1.5, 1, 1.5, -1][i % 4]}deg` }}
             >
               <span className="font-serif text-[1.2rem] leading-snug">{prompt}</span>
-              <span className="mt-2 text-sm text-fern-dark">{status?.key === prompt ? status.text : "Add a photo"}</span>
+              <span className={`mt-2 text-sm ${found.includes(prompt) ? "text-foxglove-dark" : "text-fern-dark"}`}>
+                {status?.key === prompt ? status.text : found.includes(prompt) ? "Found! Add another" : "Add a photo"}
+              </span>
               {picker(prompt, prompt)}
             </label>
           </li>

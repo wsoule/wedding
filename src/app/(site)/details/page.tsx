@@ -4,29 +4,24 @@ import { connection } from "next/server";
 import { PageHeader, SectionTitle } from "@/components/page-header";
 import { Print } from "@/components/print";
 import { appleMapsUrl, calendarUrl, mapsUrl, site } from "@/content/site";
-import { getSchedule } from "@/lib/data";
+import { SkyIcon } from "@/components/icons";
+import { Timeline } from "@/components/timeline";
+import { getSchedule, getSettings, isDayOf } from "@/lib/data";
+import { getWeather } from "@/lib/weather";
 
 export const metadata: Metadata = { title: "The day" };
 
 export default async function DetailsPage() {
   await connection();
-  const schedule = await getSchedule();
+  const [schedule, settings, weather] = await Promise.all([getSchedule(), getSettings(), getWeather()]);
 
   return (
     <>
       <PageHeader title="The day" intro={site.dateLabel} />
 
       {schedule.length > 0 && (
-        // The schedule reads like a photobooth strip: one frame per moment.
-        <Print tilt={-1} className="mx-auto max-w-[19rem]" innerClassName="flex flex-col gap-2 pb-4">
-          {schedule.map((item) => (
-            <div key={item.id} className="bg-paper-deep px-4 py-4 text-center">
-              <p className="font-serif text-[1.7rem] italic leading-none text-foxglove-dark">{item.time}</p>
-              <p className="mt-1 font-serif text-2xl leading-tight">{item.title}</p>
-              {item.details && <p className="mt-1 text-[0.95rem] text-moss-soft">{item.details}</p>}
-            </div>
-          ))}
-          <p className="pt-1 text-center font-serif text-lg italic text-moss-soft">May 22, 2027</p>
+        <Print tilt={-1} innerClassName="px-3 pt-6 pb-1">
+          <Timeline items={schedule} live={isDayOf(settings)} />
         </Print>
       )}
 
@@ -59,7 +54,23 @@ export default async function DetailsPage() {
         Add to calendar
       </a>
 
-      <SectionTitle>What to wear</SectionTitle>
+      <SectionTitle>The weather</SectionTitle>
+      <Print tilt={1.5} innerClassName="flex items-center gap-4 px-5 py-5">
+        <SkyIcon sky={weather.sky} className="h-14 w-14 shrink-0" />
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-semibold tracking-[0.14em] text-moss-soft uppercase">{weather.kind === "forecast" ? "Forecast for the day" : "Typical for late May"}</p>
+          <p className="mt-0.5 font-serif text-[1.6rem] leading-tight">
+            {weather.high}° <span className="text-moss-soft">/ {weather.low}°</span>
+          </p>
+          <p className="text-[0.95rem] text-moss-soft">
+            {weather.label}
+            {weather.rain !== null && `, ${weather.rain}% chance of rain`}. Sunset around {weather.sunset}.
+          </p>
+        </div>
+      </Print>
+      <p className="mt-4 text-center text-sm text-moss-soft">{weather.kind === "forecast" ? "Updated hourly." : "The real forecast shows here about two weeks out."} Evenings cool off fast, so bring a layer.</p>
+
+      <SectionTitle id="wear">What to wear</SectionTitle>
       <Print tilt={-1.5} innerClassName="px-5 py-6">
         <p className="text-center font-serif text-[1.8rem] italic leading-none text-foxglove-dark">{site.dressCode.name}</p>
         <p className="mt-3 text-center">{site.dressCode.summary}</p>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nowAndNext, parseTime } from "./schedule";
+import { momentStates, nowAndNext, parseTime } from "./schedule";
 
 describe("parseTime", () => {
   it("reads common formats", () => {
@@ -17,5 +17,21 @@ describe("nowAndNext", () => {
     expect(nowAndNext(items, 15 * 60)).toEqual({ now: null, next: items[0] });
     expect(nowAndNext(items, 16 * 60 + 40)).toEqual({ now: items[1], next: items[2] });
     expect(nowAndNext(items, 23 * 60)).toEqual({ now: items[2], next: null });
+  });
+});
+
+describe("momentStates", () => {
+  const items = [
+    { id: "a", time: "4:00 PM" },
+    { id: "b", time: "4:30 PM" },
+    { id: "c", time: "Late" },
+    { id: "d", time: "6:30 PM" },
+  ];
+  it("marks past, current and upcoming items", () => {
+    const s = momentStates(items, 16 * 60 + 40);
+    expect([...s.values()]).toEqual(["past", "now", "later", "later"]);
+  });
+  it("has nothing current before the first item", () => {
+    expect([...momentStates(items, 9 * 60).values()]).toEqual(["later", "later", "later", "later"]);
   });
 });

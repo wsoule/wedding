@@ -86,6 +86,7 @@ export const hotels = pgTable("hotels", {
   blockCode: text("block_code"),
   bookBy: text("book_by"),
   notes: text("notes"),
+  photoId: uuid("photo_id").references(() => photos.id, { onDelete: "set null" }),
   sortOrder: integer("sort_order").notNull().default(0),
 });
 

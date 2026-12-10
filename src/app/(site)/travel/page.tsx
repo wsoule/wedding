@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { FrameArt } from "@/components/botanicals";
 import { CopyCode } from "@/components/copy-code";
 import { PageHeader, SectionTitle } from "@/components/page-header";
 import { Print } from "@/components/print";
 import { site } from "@/content/site";
 import { getHotels } from "@/lib/data";
+import { getPhotosById, photoUrl } from "@/lib/photos";
 
 export const metadata: Metadata = { title: "Travel & stay" };
 
 export default async function TravelPage() {
   await connection();
   const hotels = await getHotels();
+  const photos = await getPhotosById(hotels.map((h) => h.photoId));
 
   return (
     <>
@@ -20,25 +23,44 @@ export default async function TravelPage() {
       {hotels.length === 0 ? (
         <p className="text-center text-moss-soft">Hotel recommendations are coming soon.</p>
       ) : (
-        <ul className="space-y-10">
-          {hotels.map((h, i) => (
-            <li key={h.id}>
-              <Print tilt={i % 2 ? 1 : -1} tape innerClassName="px-5 pt-7 pb-5">
-                <p className="text-center font-serif text-[1.8rem] leading-tight">{h.name}</p>
-                {(h.distance || h.address) && (
-                  <p className="mt-1 text-center text-moss-soft">{[h.distance && `${h.distance} to the barn`, h.address].filter(Boolean).join(". ")}</p>
-                )}
-                {h.blockCode && <CopyCode label="Group code" code={h.blockCode} />}
-                {h.bookBy && <p className="mt-3 text-center font-serif text-xl italic text-foxglove-dark">Book by {h.bookBy}</p>}
-                {h.notes && <p className="mt-3 text-[0.95rem]">{h.notes}</p>}
-                {h.url && (
-                  <a href={h.url} target="_blank" rel="noreferrer" className="btn btn-primary mt-5 w-full">
-                    Book a room
-                  </a>
-                )}
-              </Print>
-            </li>
-          ))}
+        // One hotel fills the width; more than one scroll sideways, each card
+        // peeking past the edge so it's clear there are more.
+        <ul className={hotels.length > 1 ? "-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-4 [scrollbar-width:none]" : ""}>
+          {hotels.map((h, i) => {
+            const photo = h.photoId ? photos.get(h.photoId) : undefined;
+            return (
+              <li key={h.id} className={hotels.length > 1 ? "w-[82%] max-w-[20rem] shrink-0 snap-start" : ""}>
+                <article className="flex h-full flex-col overflow-hidden rounded-2xl bg-card shadow-[inset_0_0_0_1px_var(--color-lichen)]">
+                  <div className="relative aspect-[4/3] overflow-hidden bg-paper-deep">
+                    {photo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={photoUrl(photo.id, "sm")} alt={h.name} className="h-full w-full object-cover" loading="lazy" />
+                    ) : (
+                      <FrameArt variant={i + 1} />
+                    )}
+                    {h.distance && (
+                      <span className="absolute bottom-2.5 left-2.5 rounded-full bg-print/90 px-3 py-1 text-xs font-medium text-moss backdrop-blur-sm">
+                        {h.distance} to the barn
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-col px-4 pt-3.5 pb-4">
+                    <h3 className="font-serif text-[1.55rem] leading-tight">{h.name}</h3>
+                    {h.address && <p className="mt-0.5 text-sm text-moss-soft">{h.address}</p>}
+                    {h.bookBy && <p className="mt-2 font-serif text-lg italic leading-tight text-foxglove-dark">Book by {h.bookBy}</p>}
+                    {h.notes && <p className="mt-2 text-[0.95rem]">{h.notes}</p>}
+                    {h.blockCode && <CopyCode label="Group code" code={h.blockCode} />}
+                    <div className="flex-1" />
+                    {h.url && (
+                      <a href={h.url} target="_blank" rel="noreferrer" className="btn btn-primary mt-4 w-full">
+                        Book a room
+                      </a>
+                    )}
+                  </div>
+                </article>
+              </li>
+            );
+          })}
         </ul>
       )}
 
