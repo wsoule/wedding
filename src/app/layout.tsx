@@ -1,10 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant, Jost } from "next/font/google";
+import localFont from "next/font/local";
 import { coupleNames, site } from "@/content/site";
 import "./globals.css";
 
-const cormorant = Cormorant({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-cormorant" });
-const jost = Jost({ subsets: ["latin"], variable: "--font-jost" });
+// Fonts ship with the code (src/app/fonts, OFL) so builds never wait on Google Fonts.
+const cormorant = localFont({
+  src: [
+    { path: "./fonts/cormorant-latin-wght-normal.woff2", weight: "300 700", style: "normal" },
+    { path: "./fonts/cormorant-latin-wght-italic.woff2", weight: "300 700", style: "italic" },
+  ],
+  variable: "--font-cormorant",
+});
+const jost = localFont({
+  src: "./fonts/jost-latin-wght-normal.woff2",
+  weight: "100 900",
+  variable: "--font-jost",
+});
 
 export const metadata: Metadata = {
   title: { default: coupleNames, template: `%s · ${coupleNames}` },
