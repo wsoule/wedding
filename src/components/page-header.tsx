@@ -1,12 +1,13 @@
 import type { CSSProperties } from "react";
-import { Sprig } from "./botanicals";
 
 const at = (s: number) => ({ "--at": `${s}s` }) as CSSProperties;
 
 export function PageHeader({ title, intro }: { title: string; intro?: string }) {
   return (
     <header className="pt-10 pb-8 text-center">
-      <Sprig animate className="mx-auto mb-3 w-28" />
+      <p className="rise mb-3 text-[0.7rem] tracking-[0.3em] text-moss-soft" style={at(0.05)}>
+        05 · 22 · 2027
+      </p>
       <h1 className="rise text-[2.9rem]" style={at(0.2)}>
         {title}
       </h1>

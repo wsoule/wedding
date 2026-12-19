@@ -1,4 +1,4 @@
-// Small line icons, drawn to match the fine-line botanicals.
+// Small line icons.
 
 type P = { className?: string };
 const base = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;

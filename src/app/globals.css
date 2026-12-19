@@ -193,29 +193,6 @@
   }
 }
 
-/* Lines draw themselves like a pen. Paths need pathLength="1". */
-.draw {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: draw 2.2s cubic-bezier(0.45, 0, 0.25, 1) both;
-  animation-delay: var(--at, 0s);
-}
-@keyframes draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-/* Soft color washes fade in after the lines. */
-.wash {
-  animation: fade 1.4s ease-out both;
-  animation-delay: var(--at, 0s);
-}
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-}
-
 /* Gentle entrance: fade and rise a little. Stagger with --at. */
 .rise {
   animation: rise 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -242,7 +219,7 @@
   transform: none;
 }
 /* Anything inside a not-yet-visible <Reveal> waits to animate. */
-.reveal:not(.in-view) :is(.draw, .wash, .develop > :first-child),
+.reveal:not(.in-view) .develop > :first-child,
 .reveal:not(.in-view) .develop::after {
   animation-play-state: paused;
 }

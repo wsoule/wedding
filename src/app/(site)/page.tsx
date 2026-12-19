@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import type { CSSProperties, ReactNode } from "react";
-import { FrameArt, Spray } from "@/components/botanicals";
 import { Countdown } from "@/components/countdown";
+import { FramePlaceholder } from "@/components/frame-placeholder";
 import { CalendarIcon, ChevronIcon, HangerIcon, PinIcon } from "@/components/icons";
 import { PhotoStrip } from "@/components/photo-strip";
 import { Reveal } from "@/components/reveal";
 import { calendarUrl, mapsUrl, site } from "@/content/site";
 import { getSettings, isDayOf } from "@/lib/data";
-import { getPhotosById, photoUrl } from "@/lib/photos";
+import { getPhotosById, getSitePhotos, photoUrl } from "@/lib/photos";
 
 const tiles = [
   { href: "/story", title: "Our story" },
@@ -44,11 +44,15 @@ const at = (s: number) => ({ "--at": `${s}s` }) as CSSProperties;
 export default async function Home() {
   await connection();
   const settings = await getSettings();
-  const byId = await getPhotosById(settings.heroPhotoIds);
-  const strip = settings.heroPhotoIds
-    .map((id) => byId.get(id))
-    .filter((p) => !!p)
-    .map((p) => ({ src: photoUrl(p.id), alt: p.caption ?? "Jaden and Wyat" }));
+  const [byId, library] = await Promise.all([getPhotosById(settings.heroPhotoIds), getSitePhotos()]);
+  // The strip uses the photos picked in Admin first, then fills any empty
+  // frames with the newest of the couple's photos.
+  const picked = settings.heroPhotoIds.map((id) => byId.get(id)).filter((p) => !!p && !p.hidden);
+  const stripRows = [...picked, ...library.filter((p) => !picked.some((q) => q?.id === p.id))].slice(0, 4);
+  const strip = stripRows.map((p) => ({ src: photoUrl(p!.id), alt: p!.caption ?? "Jaden and Wyat" }));
+  // Tiles get photos the strip isn't already showing, when there are enough.
+  const spare = library.filter((p) => !stripRows.some((q) => q?.id === p.id));
+  const tilePool = spare.length ? spare : library;
 
   return (
     <>
@@ -59,8 +63,6 @@ export default async function Home() {
         </Link>
       )}
       <section className="relative pt-5">
-        <Spray animate delay={1.6} className="pointer-events-none absolute top-[38%] -left-10 w-44 -rotate-12" />
-        <Spray animate flip delay={1.9} className="pointer-events-none absolute top-[12%] -right-12 w-44 rotate-[18deg]" />
         <PhotoStrip
           animate
           photos={strip}
@@ -110,7 +112,12 @@ export default async function Home() {
             <Reveal as="li" key={t.href} tilt={tilt} delay={(i % 2) * 0.08}>
               <Link href={t.href} className="print block transition-transform active:scale-[0.97]" style={{ "--tilt": `${tilt}deg` } as CSSProperties}>
                 <span className="block aspect-[4/3] overflow-hidden">
-                  <FrameArt variant={i} animate delay={0.2} />
+                  {tilePool.length ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={photoUrl(tilePool[i % tilePool.length].id, "sm")} alt="" className="h-full w-full object-cover" loading="lazy" />
+                  ) : (
+                    <FramePlaceholder />
+                  )}
                 </span>
                 <span className="block pt-2.5 pb-0.5 text-center font-serif text-xl leading-tight">{t.title}</span>
               </Link>

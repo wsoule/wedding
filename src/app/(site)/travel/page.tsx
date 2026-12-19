@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { FrameArt } from "@/components/botanicals";
+import { FramePlaceholder } from "@/components/frame-placeholder";
 import { CopyCode } from "@/components/copy-code";
 import { PageHeader, SectionTitle } from "@/components/page-header";
 import { Print } from "@/components/print";
@@ -26,7 +26,7 @@ export default async function TravelPage() {
         // One hotel fills the width; more than one scroll sideways, each card
         // peeking past the edge so it's clear there are more.
         <ul className={hotels.length > 1 ? "-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-4 [scrollbar-width:none]" : ""}>
-          {hotels.map((h, i) => {
+          {hotels.map((h) => {
             const photo = h.photoId ? photos.get(h.photoId) : undefined;
             return (
               <li key={h.id} className={hotels.length > 1 ? "w-[82%] max-w-[20rem] shrink-0 snap-start" : ""}>
@@ -36,7 +36,7 @@ export default async function TravelPage() {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={photoUrl(photo.id, "sm")} alt={h.name} className="h-full w-full object-cover" loading="lazy" />
                     ) : (
-                      <FrameArt variant={i + 1} />
+                      <FramePlaceholder />
                     )}
                     {h.distance && (
                       <span className="absolute bottom-2.5 left-2.5 rounded-full bg-print/90 px-3 py-1 text-xs font-medium text-moss backdrop-blur-sm">

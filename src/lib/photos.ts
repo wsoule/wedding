@@ -1,5 +1,5 @@
 import "server-only";
-import { inArray } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import sharp from "sharp";
 import { db } from "@/db/client";
 import { photos, type Photo } from "@/db/schema";
@@ -50,4 +50,15 @@ export async function getPhotosById(ids: (string | null)[]) {
   if (wanted.length === 0) return new Map<string, Photo>();
   const rows = await db.select().from(photos).where(inArray(photos.id, wanted));
   return new Map(rows.map((r) => [r.id, r]));
+}
+
+// The couple's own photos (not guests'), newest first, for filling frames
+// that don't have a photo picked for them.
+export async function getSitePhotos(limit = 24) {
+  return db
+    .select()
+    .from(photos)
+    .where(and(eq(photos.kind, "site"), eq(photos.hidden, false)))
+    .orderBy(desc(photos.createdAt))
+    .limit(limit);
 }

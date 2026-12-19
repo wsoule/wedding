@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { calendarUrl, site } from "@/content/site";
 import { searchParties, submitRsvp, unlockParty, type LoadedParty, type PartyMatch } from "./actions";
-import { Vine } from "./vine";
+import { Progress } from "./progress";
 
 type Step = "find" | "hello" | "who" | "food" | "note" | "review" | "done";
 const STEPS: Step[] = ["find", "hello", "who", "food", "note", "review"];
@@ -101,7 +101,7 @@ export function RsvpFlow({ deadlineLabel }: { deadlineLabel: string | null }) {
             <path d="M6 6l12 12M18 6 6 18" />
           </svg>
         </Link>
-        <Vine step={stepIndex} total={STEPS.length} bloomed={step === "done"} />
+        <Progress step={stepIndex} total={STEPS.length} done={step === "done"} />
         <span className="w-10" />
       </header>
 

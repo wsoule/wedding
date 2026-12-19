@@ -3,7 +3,7 @@
 // each frame flashes and develops in turn.
 
 import type { CSSProperties, ReactNode } from "react";
-import { FrameArt } from "./botanicals";
+import { FramePlaceholder } from "./frame-placeholder";
 
 export type StripPhoto = { src: string; alt: string };
 
@@ -36,7 +36,7 @@ export function PhotoStrip({
               // eslint-disable-next-line @next/next/no-img-element
               <img src={photo.src} alt={photo.alt} className="h-full w-full object-cover" />
             ) : (
-              <FrameArt variant={i} animate={animate} delay={delay + 1.3 + i * 0.55} />
+              <FramePlaceholder />
             )}
           </div>
         );

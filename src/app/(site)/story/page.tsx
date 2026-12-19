@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { FrameArt } from "@/components/botanicals";
+import { FramePlaceholder } from "@/components/frame-placeholder";
 import { PageHeader } from "@/components/page-header";
 import { Print } from "@/components/print";
 import { getStory } from "@/lib/data";
@@ -31,7 +31,7 @@ export default async function StoryPage() {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={photoUrl(photo.id)} alt={item.title} className="h-full w-full object-cover" loading="lazy" />
                     ) : (
-                      <FrameArt variant={i} />
+                      <FramePlaceholder />
                     )}
                   </div>
                   <p className="pt-3 text-center font-serif text-xl italic leading-none text-foxglove-dark">{item.when}</p>
